@@ -1,0 +1,23 @@
+# Append these lines to  ~/qnxvm/local/snippets/data_files.custom
+# (after staging the files in ~/qnxvm/local/quickjs/ — see README "Deploy"),
+# then rebuild the target image with:  mkqnximage --clean
+# Paths on the left are inside the target's /data partition.
+
+[uid=0 gid=0 dperms=755 type=dir] quickjs
+[uid=0 gid=0 dperms=755 type=dir] quickjs/tests
+[uid=0 gid=0 perms=755] quickjs/qjs = local/quickjs/qjs
+[uid=0 gid=0 perms=755] quickjs/run-tests.sh = local/quickjs/run-tests.sh
+[uid=0 gid=0 perms=644] quickjs/qnx_ipc_demo.js = local/quickjs/qnx_ipc_demo.js
+[uid=0 gid=0 perms=644] quickjs/platform.js = local/quickjs/platform.js
+[uid=0 gid=0 perms=644] quickjs/tests/assert.js = local/quickjs/tests/assert.js
+[uid=0 gid=0 perms=644] quickjs/tests/fixture_cyclic_import.js = local/quickjs/tests/fixture_cyclic_import.js
+[uid=0 gid=0 perms=644] quickjs/tests/test_worker_module.js = local/quickjs/tests/test_worker_module.js
+[uid=0 gid=0 perms=644] quickjs/tests/test_closure.js = local/quickjs/tests/test_closure.js
+[uid=0 gid=0 perms=644] quickjs/tests/test_language.js = local/quickjs/tests/test_language.js
+[uid=0 gid=0 perms=644] quickjs/tests/test_builtin.js = local/quickjs/tests/test_builtin.js
+[uid=0 gid=0 perms=644] quickjs/tests/test_loop.js = local/quickjs/tests/test_loop.js
+[uid=0 gid=0 perms=644] quickjs/tests/test_bigint.js = local/quickjs/tests/test_bigint.js
+[uid=0 gid=0 perms=644] quickjs/tests/test_std.js = local/quickjs/tests/test_std.js
+[uid=0 gid=0 perms=644] quickjs/tests/test_worker.js = local/quickjs/tests/test_worker.js
+[uid=0 gid=0 perms=644] quickjs/tests/test_cyclic_import.js = local/quickjs/tests/test_cyclic_import.js
+[uid=0 gid=0 perms=644] quickjs/tests/test_qnx.js = local/quickjs/tests/test_qnx.js
