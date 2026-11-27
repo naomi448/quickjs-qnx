@@ -1,0 +1,71 @@
+diff -ruN '--exclude=.obj' '--exclude=qjs' '--exclude=qjsc' '--exclude=run-test262' '--exclude=libquickjs.a' '--exclude=*.o' '--exclude=*.d' '--exclude=repl.c' '--exclude=host-qjsc' '--exclude=qnx-bindings.c' '--exclude=qnx_ipc_demo.js' '--exclude=test_qnx.js' /tmp/pristine/quickjs-2025-04-26/Makefile quickjs-2025-04-26/Makefile
+--- a/Makefile	2025-04-26 17:04:04.000000000 +0700
++++ b/Makefile	2026-11-27 18:59:34.264547453 +0700
+@@ -229,7 +229,7 @@
+ 
+ QJS_LIB_OBJS=$(OBJDIR)/quickjs.o $(OBJDIR)/dtoa.o $(OBJDIR)/libregexp.o $(OBJDIR)/libunicode.o $(OBJDIR)/cutils.o $(OBJDIR)/quickjs-libc.o
+ 
+-QJS_OBJS=$(OBJDIR)/qjs.o $(OBJDIR)/repl.o $(QJS_LIB_OBJS)
++QJS_OBJS=$(OBJDIR)/qjs.o $(OBJDIR)/repl.o $(QJS_LIB_OBJS) $(OBJDIR)/qnx-bindings.o
+ 
+ HOST_LIBS=-lm -ldl -lpthread
+ LIBS=-lm
+diff -ruN '--exclude=.obj' '--exclude=qjs' '--exclude=qjsc' '--exclude=run-test262' '--exclude=libquickjs.a' '--exclude=*.o' '--exclude=*.d' '--exclude=repl.c' '--exclude=host-qjsc' '--exclude=qnx-bindings.c' '--exclude=qnx_ipc_demo.js' '--exclude=test_qnx.js' /tmp/pristine/quickjs-2025-04-26/qjs.c quickjs-2025-04-26/qjs.c
+--- a/qjs.c	2025-04-26 17:04:04.000000000 +0700
++++ b/qjs.c	2026-11-27 18:59:34.263126837 +0700
+@@ -101,6 +101,9 @@
+ }
+ 
+ /* also used to initialize the worker context */
++#ifdef __QNX__
++JSModuleDef *js_init_module_qnx(JSContext *ctx, const char *module_name);
++#endif
+ static JSContext *JS_NewCustomContext(JSRuntime *rt)
+ {
+     JSContext *ctx;
+@@ -110,6 +113,9 @@
+     /* system modules */
+     js_init_module_std(ctx, "std");
+     js_init_module_os(ctx, "os");
++#ifdef __QNX__
++    js_init_module_qnx(ctx, "qnx");
++#endif
+     return ctx;
+ }
+ 
+diff -ruN '--exclude=.obj' '--exclude=qjs' '--exclude=qjsc' '--exclude=run-test262' '--exclude=libquickjs.a' '--exclude=*.o' '--exclude=*.d' '--exclude=repl.c' '--exclude=host-qjsc' '--exclude=qnx-bindings.c' '--exclude=qnx_ipc_demo.js' '--exclude=test_qnx.js' /tmp/pristine/quickjs-2025-04-26/quickjs-libc.c quickjs-2025-04-26/quickjs-libc.c
+--- a/quickjs-libc.c	2025-04-26 17:04:04.000000000 +0700
++++ b/quickjs-libc.c	2026-11-27 17:35:36.877332287 +0700
+@@ -51,9 +51,13 @@
+ extern char **environ;
+ #endif
+ 
+-#if defined(__APPLE__) || defined(__FreeBSD__)
++#if defined(__APPLE__) || defined(__FreeBSD__) || defined(__QNX__)
++#if defined(__QNX__)
++typedef void (*sighandler_t)(int);
++#else
+ typedef sig_t sighandler_t;
+ #endif
++#endif
+ 
+ #if defined(__APPLE__)
+ #if !defined(environ)
+@@ -1997,7 +2001,7 @@
+     return JS_UNDEFINED;
+ }
+ 
+-#if defined(__linux__) || defined(__APPLE__)
++#if defined(__linux__) || defined(__APPLE__) || defined(__QNX__)
+ static int64_t get_time_ms(void)
+ {
+     struct timespec ts;
+@@ -3743,6 +3747,8 @@
+ #define OS_PLATFORM "win32"
+ #elif defined(__APPLE__)
+ #define OS_PLATFORM "darwin"
++#elif defined(__QNX__)
++#define OS_PLATFORM "qnx"
+ #elif defined(EMSCRIPTEN)
+ #define OS_PLATFORM "js"
+ #else
